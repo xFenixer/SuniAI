@@ -1,8 +1,9 @@
 # Reporte del producto · PapitaSz
 
-**Integrantes:** Jhohan Huaranga, Rosa Briceño
+**Integrantes:** Jhohan Huaranga y Rosa Briceño
 **Producto:** se ejecuta en local, ver README
 **Video pitch:** [Pegar link del video pitch]
+
 
 ---
 
