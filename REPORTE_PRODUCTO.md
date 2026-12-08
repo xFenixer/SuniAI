@@ -2,7 +2,7 @@
 
 **Equipo:** PapitaSz (Jhohan Huaranga y Rosa Briceño)  
 **Competencia:** Hackathon IA PUCP 2026 · DSC PUCP × IA-PUCP  
-**Repositorio público:** https://github.com/xFenixer/PapitaSz  
+**Repositorio público:** https://github.com/xFenixer/SuniAI 
 **Video pitch:** [Pegar enlace del video pitch]
 
 ---
