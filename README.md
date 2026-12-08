@@ -22,12 +22,14 @@
 ## Estructura del repositorio
 
 ```text
-├── README.md               ← documentación principal del producto PapitaSz
-├── REPORTE_PRODUCTO.md     ← respuestas a las 6 preguntas clave para el jurado
-├── ejemplo_producto.py     ← ejecución de prueba y generación de salidas para alerta agrícola
-├── requirements.txt        ← dependencias del entorno Python
-├── data/                   ← datos oficiales de Kaggle (no se suben a GitHub)
-├── train/                  ← notebooks y scripts de entrenamiento y evaluación
-├── models/                 ← artefactos.npz y 60 checkpoints .pt del ensamble final
+├── README.md                    ← documentación principal del producto PapitaSz
+├── REPORTE_PRODUCTO.md          ← respuestas a las 6 preguntas clave para el jurado
+├── ejemplo_producto.py          ← ejecución de prueba y generación de salidas para alerta agrícola
+├── requirements.txt             ← dependencias del entorno Python
+├── data/                        ← datos oficiales de Kaggle (no se suben a GitHub)
+├── train/
+│   ├── starter_notebook.ipynb   ← notebook base de la competencia
+│   └── programm_notebook.ipynb  ← entrenamiento del ensamble final y generación de submission
+├── models/                      ← artefactos.npz y 60 checkpoints .pt del ensamble final
 └── app/
-    └── gfs_forecast.py     ← descarga/procesamiento GFS y motor de inferencia del ensamble
+    └── gfs_forecast.py          ← descarga/procesamiento GFS y motor de inferencia del ensamble
