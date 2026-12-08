@@ -1,5 +1,6 @@
 # PapitaSz · Alerta Temprana de Heladas Agrícolas (Cordillera Blanca)
 
+
 **Hackathon IA PUCP 2026 · DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
 
 **PapitaSz** transforma pronósticos meteorológicos globales de baja resolución (GFS, grilla `17×13`, ~27 km) en campos de alta resolución espacial (grilla WRF `70×35`, ~3 km) para **humedad relativa (`RH`, %)**, **temperatura (`T`, K)** y **viento (`U`, `V`, m/s)** en la Cordillera Blanca, orientados a la **detección temprana de riesgo de heladas agrícolas** en zonas altoandinas.
