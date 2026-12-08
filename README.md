@@ -1,9 +1,8 @@
-# PapitaSz · Alerta Temprana de Heladas Agrícolas (Cordillera Blanca)
+# SuniAI · Alerta Temprana de Heladas Agrícolas (Cordillera Blanca)
 
+**Equipo PapitaSz · Hackathon IA PUCP 2026 (DSC PUCP × IA-PUCP)**
 
-**Hackathon IA PUCP 2026 · DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
-
-**PapitaSz** transforma pronósticos meteorológicos globales de baja resolución (GFS, grilla `17×13`, ~27 km) en campos de alta resolución espacial (grilla WRF `70×35`, ~3 km) para **humedad relativa (`RH`, %)**, **temperatura (`T`, K)** y **viento (`U`, `V`, m/s)** en la Cordillera Blanca, orientados a la **detección temprana de riesgo de heladas agrícolas** en zonas altoandinas.
+**SuniAI** (desarrollado por el equipo **PapitaSz**) transforma pronósticos meteorológicos globales de baja resolución (GFS, grilla `17×13`, ~27 km) en campos de alta resolución espacial (grilla WRF `70×35`, ~3 km) para **humedad relativa (`RH`, %)**, **temperatura (`T`, K)** y **viento (`U`, `V`, m/s)** en la Cordillera Blanca, orientados a la **detección temprana de riesgo de heladas agrícolas** en zonas altoandinas.
 
 ## ¿Para quién es y qué problema resuelve?
 
@@ -23,7 +22,7 @@
 ## Estructura del repositorio
 
 ```text
-├── README.md                    ← documentación principal del producto PapitaSz
+├── README.md                    ← documentación principal del producto SuniAI
 ├── REPORTE_PRODUCTO.md          ← respuestas a las 6 preguntas clave para el jurado
 ├── ejemplo_producto.py          ← ejecución de prueba y generación de salidas para alerta agrícola
 ├── requirements.txt             ← dependencias del entorno Python
@@ -33,4 +32,4 @@
 │   └── programm_notebook.ipynb  ← entrenamiento del ensamble final y generación de submission
 ├── models/                      ← artefactos.npz y 60 checkpoints .pt del ensamble final
 └── app/
-    └── gfs_forecast.py          ← descarga/procesamiento GFS y motor de inferencia del ensamble
+    └── gfs_forecast.py          ← descarga/procesamiento GFS y motor de inferencia de SuniAI
