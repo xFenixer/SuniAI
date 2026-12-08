@@ -147,6 +147,7 @@ class PapitaEnsembleForecaster:
 
         self.fam_order = []
         self.models_by_fam = {}
+        self.models = []
         for ckpt_name, fam, arch, dem_key in zip(names, fams, archs, dems):
             if fam not in self.models_by_fam:
                 self.fam_order.append(fam)
@@ -157,6 +158,7 @@ class PapitaEnsembleForecaster:
             m.load_state_dict(state)
             m.eval()
             self.models_by_fam[fam].append(m)
+            self.models.append(m)
 
         art.close()
 
@@ -185,3 +187,9 @@ class PapitaEnsembleForecaster:
         out = sum(w * p for w, p in zip(weights, fam_preds))
         out[..., 0] = np.clip(out[..., 0], 0.0, 100.0)
         return out
+
+    def predict_windows(self, w_input, timestamps, batch_size=128):
+        return self.predict(w_input, timestamps, batch_size=batch_size)
+
+
+SuniEnsembleForecaster = PapitaEnsembleForecaster
