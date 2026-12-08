@@ -1,48 +1,42 @@
-# Reporte del producto · PapitaSz
+# Reporte de Producto · SuniAI
 
-**Integrantes:** Jhohan Huaranga y Rosa Briceño
-**Producto:** se ejecuta en local, ver README
-**Video pitch:** [Pegar link del video pitch]
-
+**Equipo:** PapitaSz (Jhohan Huaranga y Rosa Briceño)  
+**Competencia:** Hackathon IA PUCP 2026 · DSC PUCP × IA-PUCP  
+**Repositorio público:** https://github.com/xFenixer/PapitaSz  
+**Video pitch:** [Pegar enlace del video pitch]
 
 ---
 
-## 1. ¿Qué modelo o arquitectura usaron?
+## 1. ¿Cuál es el problema real que resuelve el producto y quiénes son sus usuarios?
 
-Implementamos un ensamble neuronal de *downscaling* espacio-temporal que transforma secuencias de 3 pasos horarios (`[t-2, t-1, t]`) del modelo global GFS (grilla `17×13`, ~27 km) a la grilla de alta resolución WRF (`70×35`, ~3 km) para `RH` (%), `T` (K), `U` (m/s) y `V` (m/s). El ensamble combina dos familias convolucionales complementarias tomando los *top-2 checkpoints* por semilla con ponderación final **`0.40 * base + 0.60 * phys_skip`**, prediciendo anomalías respecto a la climatología horaria y aplicando recorte físico de `RH` en `[0.0, 100.0]`:
+En la Cordillera Blanca, las heladas radiativas y advectivas nocturnas provocan pérdidas severas en cultivos altoandinos (como papa, tubérculos andinos, hortalizas de altura y pasturas) cuando la temperatura desciende bruscamente durante la madrugada. Los pronósticos meteorológicos globales de libre acceso (como GFS, con resolución aproximada de ~27 km, grilla `17×13`) promedian la compleja topografía andina y no distinguen microclimas entre fondos de valle, laderas expuestas y zonas altas.
 
-- **`base` (`BaseNet`, peso `0.40`):** CNN entrenada con pérdida `mse_loss` que utiliza las 4 variables GFS en 3 tiempos (`12` canales), codificación cíclica de la hora UTC (`sin`/`cos`), proyección espacial mediante `grid_sample` hacia `70×35`, el relieve normalizado (`dem1`) y un parámetro estático aprendido.
-- **`phys_skip` (`PhysSkipNet`, peso `0.60`):** CNN entrenada con pérdida métrica que incorpora, además de la secuencia GFS y la codificación horaria, diferencias temporales (`t - (t-1)` y `t - (t-2)`), una conexión *skip* del campo GFS actual interpolado a la grilla fina y 5 canales espaciales (`dem5`: elevación normalizada, gradientes topográficos `dy`/`dx` y coordenadas normalizadas `LAT`/`LON`). Validamos mediante corte temporal estricto para evitar fuga de datos entre periodos consecutivos.
+**SuniAI** resuelve esta brecha generando pronósticos meteorológicos de alta resolución espacial (~3 km, grilla WRF `70×35`) para humedad relativa (`RH`), temperatura (`T`) y viento (`U`, `V`). Sus usuarios principales son asociaciones de productores agrícolas, técnicos agrarios locales, municipalidades distritales y comités de gestión de riesgo de desastres en la sierra de Áncash.
 
-| | |
-|---|---|
-| Arquitectura | Ensamble CNN dual (`0.40 * BaseNet [dem1, MSE] + 0.60 * PhysSkipNet [dem5, gradiente temporal, skip físico, Metric Loss]`, 60 checkpoints) |
-| Parámetros / tamaño de los pesos | 60 checkpoints (`.pt`) + `artefactos.npz` (~34.1 MB comprimidos en `models/`) |
-| Score en el leaderboard público | `0.44947` (`submission12.csv`) |
-| Score en tu validación local | `0.3573` (corte temporal) |
-| Tiempo de inferencia (24 horas de pronóstico) y hardware | ~1–3 s en GPU T4 / ~8–15 s en CPU local |
+## 2. ¿Cómo funciona la solución y qué rol cumple el modelo de IA?
 
-## 2. ¿Para quién es y qué problema le resuelve?
+El núcleo de **SuniAI** es un ensamble neuronal de *downscaling* estadístico-físico que transforma campos atmosféricos de baja resolución (`17×13`) en campos detallados (`70×35`) guiados por el relieve topográfico y la evolución temporal:
 
-Nuestro usuario concreto son los **pequeños y medianos agricultores altoandinos, asociaciones de productores y comités agrarios** de la Cordillera Blanca cuyos cultivos (papa, quinua, maíz amiláceo y pastos) están expuestos a heladas radiativas nocturnas y de madrugada.
+- **Familia `BaseNet` (peso `0.40`):** Red entrenada con pérdida MSE que combina las 4 variables meteorológicas, la elevación normalizada (`dem1`), codificación cíclica horaria (`sin` y `cos` de la hora UTC), muestreo espacial hacia la grilla WRF y un parámetro estático aprendido.
+- **Familia `PhysSkipNet` (peso `0.60`):** Red entrenada directamente con la métrica de evaluación que incorpora 5 canales topográficos/espaciales (`dem5`: elevación normalizada, gradientes espaciales `dy`/`dx` y coordenadas normalizadas `LAT`/`LON`), diferencias temporales (`t - (t-1)` y `t - (t-2)`), conexión *skip* sobre el campo base interpolado y muestreo hacia la grilla `70×35`.
+- **Postprocesamiento físico:** Restricción de la humedad relativa estimada al rango físico válido `[0.0, 100.0] %`.
 
-Hoy en día, sin información meteorológica localizada, el agricultor depende únicamente de pronósticos regionales gruesos (~27 km) o de la observación empírica de la tarde anterior, por lo que suele enterarse del descenso térmico cuando la helada ya dañó el cultivo o incurre en gastos innecesarios aplicando medidas de protección en noches sin riesgo real. Con **PapitaSz**, el agricultor o técnico agrario dispone de mapas de alta resolución (~3 km) que distinguen valles, quebradas y laderas, permitiéndole decidir con anticipación en qué parcelas y horas activar medidas preventivas (riego previo, cobertura, manejo de humo o cosecha adelantada).
+## 3. ¿Cómo se validó el rendimiento del modelo?
 
-## 3. ¿Cuál es la propuesta de valor del producto?
+Para evitar fugas de información por autocorrelación entre horas consecutivas, se aplicó una validación con corte temporal reservando las últimas dos semanas de junio como conjunto de validación local. Sobre este esquema, la selección de los mejores checkpoints por semilla (top-2) y la combinación ponderada `0.40 * base + 0.60 * phys_skip` obtuvo un puntaje local de **`0.3573`** y **`0.44947`** en el *Public Leaderboard* de Kaggle (`submission12.csv`). El entrenamiento completo, la evaluación y la exportación de los 60 checkpoints junto con `artefactos.npz` son reproducibles desde `train/programm_notebook.ipynb`.
 
-**PapitaSz** convierte pronósticos globales gratuitos de baja resolución (~27 km) en alertas tempranas de heladas agrícolas a ~3 km (`70×35`) en la Cordillera Blanca, ayudando a reducir pérdidas de cosecha por heladas inesperadas y a focalizar los recursos de protección únicamente en las zonas y ventanas horarias de riesgo real.
+## 4. ¿Cómo se integra el modelo en un flujo funcional de producto?
 
-## 4. ¿Por qué tu producto es diferente a algo usual?
+La inferencia está encapsulada en `app/gfs_forecast.py` y ejemplificada en `ejemplo_producto.py`. El módulo carga `models/artefactos.npz` y los pesos del ensamble en `models/`, procesa secuencias temporales de entrada y entrega arreglos de dimensión `(N, 70, 35, 4)` listos para identificar celdas con temperatura crítica y condiciones favorables para heladas. Cuando se conecta a fuentes externas de pronóstico GFS (como Open-Meteo), el flujo contempla almacenamiento en caché local para evitar consultas redundantes y mantener respuestas rápidas.
 
-A diferencia de una aplicación de clima convencional—que entrega un único valor promedio para toda una provincia o distrito a ~27 km de resolución e ignora el microclima del relieve andino—, **PapitaSz** modela explícitamente la topografía (`dem5` con elevación y pendientes `dy`/`dx`), la ubicación geográfica (`LAT`/`LON`) y la evolución horaria reciente de temperatura, humedad y viento mediante un ensamble validado tanto en corte temporal como en Kaggle. Además, funciona de forma *standalone* cargando únicamente los pesos y `artefactos.npz`, sin requerir infraestructura pesada ni archivos de entrenamiento.
+## 5. ¿Qué limitaciones actuales tiene y qué consideraciones éticas o operativas se tomaron?
 
-## 5. ¿Cómo usa el producto la salida de tu modelo?
+- **Dependencia de pronóstico base:** La precisión del *downscaling* depende de la calidad del pronóstico GFS de entrada y de la cobertura de eventos extremos históricos en el entrenamiento.
+- **Uso responsable:** Las salidas de **SuniAI** están diseñadas como herramienta de apoyo preventivo para alerta temprana y planificación agronómica, complementando —y no reemplazando— los avisos oficiales del SENAMHI y el conocimiento local de los agricultores.
+- **Integridad de datos:** El entrenamiento y la evaluación competitiva se ejecutaron exclusivamente con los conjuntos oficiales de la competencia.
 
-El flujo de punta a punta parte de la descarga o lectura de las variables GFS (`RH`, `T`, `U`, `V` en grilla `17×13`, usando caché local de 1 a 6 horas cuando se consulta Open-Meteo), las cuales se organizan en ventanas de 3 pasos horarios (`[t-2, t-1, t]`). Luego, `PapitaEnsembleForecaster` normaliza las entradas con los parámetros de `artefactos.npz`, ejecuta los 60 modelos de `BaseNet` y `PhysSkipNet`, reconstruye cada variable sumando la climatología horaria y la anomalía escalada, pondera ambas familias (`0.40 / 0.60`) y recorta `RH` entre `0` y `100 %`.
+## 6. ¿Cuáles son los próximos pasos para escalar el producto?
 
-Con los mapas resultantes de `70×35` (~3 km), el producto evalúa las celdas y horas críticas donde convergen descensos marcados de temperatura (`T`), condiciones de humedad relativa (`RH`) y baja velocidad de viento (`U`, `V`) propicias para heladas agrícolas, traduciendo la salida numérica en mapas de riesgo y alertas preventivas claras para campo.
-
-## 6. Limitaciones y próximos pasos
-
-- **Limitaciones:** El modelo hereda la incertidumbre del pronóstico sinóptico GFS de entrada en eventos atmosféricos extremos poco frecuentes y, al trabajar sobre una grilla de ~3 km, aún puede subestimar efectos hiperlocales en microquebradas muy estrechas o variaciones ligadas al tipo de suelo y cobertura vegetal específica de cada parcela.
-- **Próximos pasos:** Con más tiempo incorporaríamos calibración agronómica por piso altitudinal y tipo de cultivo (ajustando umbrales de daño según etapa fenológica), integración de alertas automatizadas vía WhatsApp o SMS en español y quechua para comunidades rurales, y asimilación continua con estaciones meteorológicas locales de SENAMHI para reducir sesgos en tiempo real.
+1. **Alertas geolocalizadas por parcela o comunidad:** Mapear coordenadas GPS de parcelas a celdas específicas de la grilla `70×35` y enviar alertas tempranas por WhatsApp o SMS cuando el pronóstico nocturno cruce umbrales de helada.
+2. **Calibración con estaciones meteorológicas locales:** Incorporar registros históricos de estaciones automáticas en el Callejón de Huaylas para reducir sesgos locales.
+3. **Panel visual ligero:** Desplegar un visor web con mapas de riesgo por horario para técnicos agrarios y gobiernos locales.
